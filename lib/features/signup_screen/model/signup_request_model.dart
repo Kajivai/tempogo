@@ -1,6 +1,7 @@
 class SignupRequestModel {
   String? fullName;
   String? address;
+  String? role;
   int? phoneNumber;
   String? email;
   String? password;
@@ -17,11 +18,13 @@ class SignupRequestModel {
     this.governmentIdNumber,
     this.tempoPlateNumber,
     this.govIdUrl,
+    this.role,
   });
 
   SignupRequestModel.fromJson(Map<String, dynamic> json) {
     fullName = json['fullName'];
     address = json['address'];
+    role = json['role'];
     phoneNumber = json['phoneNumber'];
     email = json['email'];
     password = json['password'];
@@ -34,6 +37,7 @@ class SignupRequestModel {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['fullName'] = this.fullName;
     data['address'] = this.address;
+    data['role'] = this.role;
     data['phoneNumber'] = this.phoneNumber;
     data['email'] = this.email;
     data['password'] = this.password;

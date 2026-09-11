@@ -71,7 +71,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               } else if (state.status == StatusUtil.error) {
                 displayErrorSnackBar(state.message!, context);
               } else if (state.status == StatusUtil.loading) {
-                backdropfilter(context);
+                backdropfilter(context, MediaQuery.of(context).size.height);
               } else if (state.navigator == true) {
                 RoutesGenerator.navigateToPageWithoutStack(
                   context,

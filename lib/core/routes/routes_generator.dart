@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tempogo/core/routes/routes.dart';
 import 'package:tempogo/features/forgot_password_screen/presentation/forgot_password_page.dart';
+import 'package:tempogo/features/home_screen/presentation/home_page.dart';
 import 'package:tempogo/features/login_screen/presentation/login_page.dart';
 import 'package:tempogo/features/onboarding_screen/presentation/onboarding_screen.dart';
 import 'package:tempogo/features/signup_screen/presentation/signup_page.dart';
@@ -39,6 +40,8 @@ class RoutesGenerator {
         return MaterialPageRoute(builder: (_) => SignupPage());
       case Routes.forgotPasswordRoutes:
         return MaterialPageRoute(builder: (_) => ForgotPasswordPage());
+      case Routes.homeRoutes:
+        return MaterialPageRoute(builder: (_) => HomePage());
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:tempogo/core/routes/routes.dart';
 import 'package:tempogo/core/routes/routes_generator.dart';
@@ -21,12 +23,49 @@ class _SplashScreenState extends State<SplashScreen> {
 
   checkUser() async {
     bool isNotNewUser = await LocalStorage.getBool(LocalStorage.onboard);
-    Future.delayed(Duration(seconds: 3), () {
-      RoutesGenerator.navigateToPageWithoutStack(
-        context,
-        isNotNewUser ? Routes.loginRoutes : Routes.onboardingRoutes,
-      );
+    bool isExpired = false;
+
+    if (isNotNewUser) {
+      isExpired = await isTokenExpired();
+    }
+
+    Future.delayed(const Duration(seconds: 1), () {
+      if (!isNotNewUser) {
+        RoutesGenerator.navigateToPageWithoutStack(
+          context,
+          Routes.onboardingRoutes,
+        );
+      } else if (isExpired) {
+        RoutesGenerator.navigateToPageWithoutStack(context, Routes.loginRoutes);
+      } else {
+        RoutesGenerator.navigateToPageWithoutStack(context, Routes.homeRoutes);
+      }
     });
+  }
+
+  Future<bool> isTokenExpired() async {
+    String token = await LocalStorage.getString(LocalStorage.token);
+
+    if (token.isEmpty) return false; // no token saved → not expired
+
+    final parts = token.split('.');
+    if (parts.length != 3) return true; // invalid token
+
+    try {
+      final payload = utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      );
+      final payloadMap = json.decode(payload);
+
+      final exp = payloadMap['exp'];
+      if (exp == null) return true;
+
+      final expiryDate = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
+      return DateTime.now().isAfter(expiryDate);
+    } catch (e) {
+      debugPrint("Token decode error: $e");
+      return true;
+    }
   }
 
   @override

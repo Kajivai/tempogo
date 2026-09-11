@@ -38,6 +38,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
                       onTap: () {
+                        context.read<OnboardingBloc>().add(SkipButtonEvent());
                         RoutesGenerator.navigateToPageWithoutStack(
                           context,
                           Routes.loginRoutes,
@@ -131,6 +132,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     alignment: Alignment.center,
                     child: GestureDetector(
                       onTap: () {
+                        context.read<OnboardingBloc>().add(SkipButtonEvent());
                         RoutesGenerator.navigateToPageWithoutStack(
                           context,
                           Routes.loginRoutes,

@@ -50,7 +50,7 @@ class _SignupPageState extends State<SignupPage> {
                 } else if (state.status == StatusUtil.error) {
                   displayErrorSnackBar(state.message!, context);
                 } else if (state.status == StatusUtil.loading) {
-                  backdropfilter(context);
+                  backdropfilter(context, MediaQuery.of(context).size.height);
                 }
               },
             ),
@@ -458,7 +458,22 @@ Widget PassengerSignup(
               SizedBox(height: 15),
               CustomButton(
                 onPressed: () {
-                  if (_formKey.currentState!.validate()) {}
+                  if (_formKey.currentState!.validate()) {
+                    context.read<SignupBloc>().add(
+                      CreateAccountButton(
+                        SignupRequestModel(
+                          fullName: customController.nameController.text,
+                          address: customController.addressController.text,
+                          phoneNumber: int.parse(
+                            customController.phoneController.text,
+                          ),
+                          email: customController.emailController.text,
+                          password: customController.passwordController.text,
+                          role: "PASSENGER",
+                        ),
+                      ),
+                    );
+                  }
                 },
                 btnName: "Create Account",
                 radius: 30,
@@ -852,6 +867,7 @@ Widget RiderSignup(BuildContext context, CustomController customController) {
                               customController.govIdController.text,
                           tempoPlateNumber:
                               customController.plateNoController.text,
+                          role: "RIDER",
                         ),
                       ),
                     );

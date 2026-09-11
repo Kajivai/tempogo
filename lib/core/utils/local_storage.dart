@@ -27,8 +27,7 @@ class LocalStorage {
 
   static Future<String> getString(String key) async {
     final SharedPreferences pref = await SharedPreferences.getInstance();
-    String? value = pref.getString(key);
-    return value!;
+    return pref.getString(key) ?? "";
   }
 
   // Int value

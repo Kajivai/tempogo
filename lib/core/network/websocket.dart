@@ -1,50 +1,88 @@
-// import 'dart:convert';
-// import 'package:web_socket_channel/web_socket_channel.dart';
+import 'dart:convert';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
-// class Websocket {
-//   static WebSocketChannel? channel;
+class Websocket {
+  WebSocketChannel? channel;
 
-//   static void connectToServer<T>(
-//     String path,
-//     String token,
-//     T Function(Map<String, dynamic>) fromJson,
-//     Function(T model) onMessage,
-//   ) {
-//     if (channel != null) {
-//       print("Socket already connected");
-//       return;
-//     }
+  // ✅ ADD IT HERE
+  bool get isConnected => channel != null;
 
-//     print("Connecting...");
+  void connect(String token) {
+    // 🛑 Prevent multiple connections
+    if (isConnected) {
+      print("Socket already connected");
+      return;
+    }
 
-//     channel = WebSocketChannel.connect(Uri.parse('ws://10.0.2.2:8080'));
+    final cleanToken = token.replaceFirst("Bearer ", "");
+    print(cleanToken);
 
-//     print("Connected");
+    channel = WebSocketChannel.connect(Uri.parse('ws://192.168.1.70:8080'));
 
-//     channel!.sink.add(jsonEncode({"token": token}));
+    channel!.sink.add(jsonEncode({"type": "AUTH", "token": cleanToken}));
 
-//     channel!.stream.listen(
-//       (message) {
-//         print("RAW: $message");
+    listen();
+  }
 
-//         final json = jsonDecode(message);
+  void listen() {
+    channel!.stream.listen(
+      (message) {
+        final data = jsonDecode(message);
 
-//         final model = fromJson(json);
+        switch (data["type"]) {
+          case "AUTH_SUCCESS":
+            print("Authenticated as ${data['role']}");
+            break;
 
-//         onMessage(model);
-//       },
-//       onError: (error) {
-//         print("Socket Error: $error");
-//       },
-//       onDone: () {
-//         print("Socket Closed");
-//         channel = null;
-//       },
-//     );
-//   }
+          case "NEARBY":
+            print("Nearby user: $data");
+            break;
 
-//   static void disconnect() {
-//     channel?.sink.close();
-//     channel = null;
-//   }
-// }
+          case "PASSENGER_ADDED":
+            print("Passenger joined: ${data['count']}");
+            break;
+
+          case "STATUS_UPDATED":
+            print("Status: ${data['status']}");
+            break;
+
+          case "ERROR":
+            print("Error: ${data['message']}");
+            break;
+        }
+      },
+      onError: (e) {
+        print("Socket error: $e");
+        channel = null; // ✅ reset connection
+      },
+      onDone: () {
+        print("Socket closed");
+        channel = null; // ✅ reset connection
+      },
+    );
+  }
+
+  void sendLocation(double lat, double lng) {
+    if (!isConnected) return;
+
+    channel!.sink.add(
+      jsonEncode({"type": "LOCATION_UPDATE", "lat": lat, "lng": lng}),
+    );
+  }
+
+  void setActiveStatus(bool isActive) {
+    if (!isConnected) return;
+
+    channel!.sink.add(
+      jsonEncode({
+        "type": "SET_STATUS",
+        "status": isActive ? "ACTIVE" : "OFFLINE",
+      }),
+    );
+  }
+
+  void disconnect() {
+    channel?.sink.close();
+    channel = null;
+  }
+}

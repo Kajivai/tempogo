@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:tempogo/core/utils/local_storage.dart';
 import 'package:tempogo/core/utils/status_util.dart';
 import 'package:tempogo/features/login_screen/bloc/login_event.dart';
 import 'package:tempogo/features/login_screen/bloc/login_state.dart';
@@ -61,6 +62,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     emit(state.copyWith(status: StatusUtil.loading));
     final response = await loginService.login(event.loginRequestModel!);
     if (response.success) {
+      LocalStorage.saveString(LocalStorage.token, response.data!.token!);
+      LocalStorage.saveBool(LocalStorage.isLoggedIn, true);
+      LocalStorage.saveString(LocalStorage.role, response.data!.role!);
       emit(
         state.copyWith(
           status: StatusUtil.success,

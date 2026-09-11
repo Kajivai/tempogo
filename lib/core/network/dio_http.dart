@@ -106,6 +106,37 @@ class DioHttp {
     }
   }
 
+  /// GET Location
+  final Dio dioForLocation = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      headers: {"User-Agent": "tempogo-app/1.0 (dipen@gmail.com)"},
+    ),
+  );
+  Future<ApiResponse<dynamic>> getRouting({required String searchText}) async {
+    try {
+      final encodedLocation = Uri.encodeComponent(searchText);
+      Response response = await dioForLocation.get(
+        "https://nominatim.openstreetmap.org/search?q=$encodedLocation&format=json&addressdetails=1&limit=5",
+      );
+
+      return ApiResponse(
+        type: ApiStatus.success,
+        success: true,
+        message: "Place Found",
+        data: response.data,
+      );
+    } on DioException catch (e) {
+      return ApiResponse(
+        type: ApiStatus.error,
+        success: false,
+        message:
+            e.response?.data?.toString() ?? e.message ?? "Place not found.",
+      );
+    }
+  }
+
   ApiResponse<dynamic> _successResponse(Response response) {
     return ApiResponse(
       type: ApiStatus.success,

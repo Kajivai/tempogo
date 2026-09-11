@@ -1,12 +1,13 @@
 import 'package:equatable/equatable.dart';
 import 'package:tempogo/core/utils/status_util.dart';
 import 'package:tempogo/features/login_screen/model/login_request_model.dart';
+import 'package:tempogo/features/login_screen/model/login_respond_model.dart';
 
 class LoginState extends Equatable {
   final bool? isVisible, success;
   final String? message;
   final StatusUtil? status;
-  final LoginRequestModel? responseData;
+  final LoginRespondModel? responseData;
   const LoginState({
     this.isVisible = false,
     this.message,
@@ -20,7 +21,7 @@ class LoginState extends Equatable {
     bool? success,
     StatusUtil? status,
     String? message,
-    LoginRequestModel? responseData,
+    LoginRespondModel? responseData,
   }) {
     return LoginState(
       isVisible: isVisible ?? this.isVisible,

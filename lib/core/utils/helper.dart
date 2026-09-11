@@ -25,10 +25,10 @@ void displayErrorSnackBar(String msg, BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(snackbar);
 }
 
-backdropfilter(BuildContext context) {
+backdropfilter(BuildContext context, double height) {
   return Center(
     child: SizedBox(
-      height: MediaQuery.of(context).size.height,
+      height: height,
       width: MediaQuery.of(context).size.width,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 4, sigmaY: 3),
@@ -36,7 +36,7 @@ backdropfilter(BuildContext context) {
           children: [
             Center(child: SpinKitCircle(color: secondary, size: 60)),
             Container(
-              height: MediaQuery.of(context).size.height,
+              height: height,
               color: const Color.fromARGB(51, 255, 255, 255),
             ),
           ],
