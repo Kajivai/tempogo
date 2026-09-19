@@ -1,60 +1,42 @@
 class RouteRequestModel {
-  Start? start;
-  End? end;
+  Rider? rider;
+  Rider? pickup;
+  Rider? destination;
+  int? price;
 
-  RouteRequestModel({this.start, this.end});
+  RouteRequestModel({this.rider, this.pickup, this.destination, this.price});
 
   RouteRequestModel.fromJson(Map<String, dynamic> json) {
-    start = json['start'] != null ? new Start.fromJson(json['start']) : null;
-    end = json['end'] != null ? new End.fromJson(json['end']) : null;
+    rider = json['rider'] != null ? Rider.fromJson(json['rider']) : null;
+    pickup = json['pickup'] != null ? Rider.fromJson(json['pickup']) : null;
+    destination = json['destination'] != null
+        ? Rider.fromJson(json['destination'])
+        : null;
+    price = json['price']; // ✅ include price
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.start != null) {
-      data['start'] = this.start!.toJson();
-    }
-    if (this.end != null) {
-      data['end'] = this.end!.toJson();
-    }
+    final Map<String, dynamic> data = {};
+    data['rider'] = rider?.toJson(); // ✅ always include rider object
+    data['pickup'] = pickup?.toJson();
+    data['destination'] = destination?.toJson();
+    data['price'] = price; // ✅ include price
     return data;
   }
 }
 
-class Start {
+class Rider {
   double? lat;
   double? lng;
 
-  Start({this.lat, this.lng});
+  Rider({this.lat, this.lng});
 
-  Start.fromJson(Map<String, dynamic> json) {
+  Rider.fromJson(Map<String, dynamic> json) {
     lat = json['lat'];
     lng = json['lng'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['lat'] = this.lat;
-    data['lng'] = this.lng;
-    return data;
-  }
-}
-
-class End {
-  double? lat;
-  double? lng;
-
-  End({this.lat, this.lng});
-
-  End.fromJson(Map<String, dynamic> json) {
-    lat = json['lat'];
-    lng = json['lng'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['lat'] = this.lat;
-    data['lng'] = this.lng;
-    return data;
+    return {'lat': lat, 'lng': lng};
   }
 }

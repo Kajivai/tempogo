@@ -1,14 +1,14 @@
 class LoginRespondModel {
   String? role;
   String? token;
-  User? user;
+  UserInfo? user;
 
   LoginRespondModel({this.role, this.token, this.user});
 
   LoginRespondModel.fromJson(Map<String, dynamic> json) {
     role = json['role'];
     token = json['token'];
-    user = json['user'] != null ? new User.fromJson(json['user']) : null;
+    user = json['user'] != null ? new UserInfo.fromJson(json['user']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -22,7 +22,7 @@ class LoginRespondModel {
   }
 }
 
-class User {
+class UserInfo {
   int? id;
   String? fullName;
   String? address;
@@ -33,7 +33,7 @@ class User {
   String? createdAt;
   String? role;
 
-  User({
+  UserInfo({
     this.id,
     this.fullName,
     this.address,
@@ -45,7 +45,7 @@ class User {
     this.role,
   });
 
-  User.fromJson(Map<String, dynamic> json) {
+  UserInfo.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     fullName = json['full_name'];
     address = json['address'];

@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "967322180487",
+    "project_id": "tempogo-c9d89",
+    "storage_bucket": "tempogo-c9d89.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:967322180487:android:d987999fb4fb160ec65122",
+        "android_client_info": {
+          "package_name": "com.tempogo.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "967322180487-ki4g5thuui2v7vp2aebks131f89nkc8c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB723cxnUn1FvDftbLRH7p1Voky-dqQFUQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "967322180487-ki4g5thuui2v7vp2aebks131f89nkc8c.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "967322180487-6te48gss5bjnubdv4mfo8gv5n0qc26nt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.tempogo"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

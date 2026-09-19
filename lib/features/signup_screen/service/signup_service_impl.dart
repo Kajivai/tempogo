@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:tempogo/core/network/dio_http.dart';
+import 'package:tempogo/core/network/network_service.dart';
 import 'package:tempogo/core/response/api_response.dart';
 import 'package:tempogo/core/utils/api_const.dart';
 import 'package:tempogo/features/signup_screen/model/signup_request_model.dart';
@@ -35,7 +36,6 @@ class SignupServiceImpl extends SignupService {
       success: response.success,
       message: response.message,
       type: response.type,
-      data: response.data,
     );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:tempogo/core/network/network_service.dart';
 import 'package:tempogo/core/response/api_response.dart';
 import 'package:tempogo/core/utils/status_util.dart';
 import 'package:tempogo/features/signup_screen/bloc/signup_event.dart';
@@ -49,13 +50,13 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     );
     if (pickedFile != null) {
       _imageFile = File(pickedFile.path);
-      emit(state.copyWith(status: StatusUtil.loading));
+      emit(state.copyWith(imgUploadStatus: StatusUtil.loading));
       final uploadResponse = await signupService.addProductImage(_imageFile);
       if (uploadResponse.success) {
         emit(
           state.copyWith(
             message: uploadResponse.message,
-            status: StatusUtil.success,
+            imgUploadStatus: StatusUtil.success,
             imgUrl: uploadResponse.data!,
           ),
         );
@@ -63,7 +64,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
         emit(
           state.copyWith(
             message: uploadResponse.message,
-            status: StatusUtil.error,
+            imgUploadStatus: StatusUtil.error,
           ),
         );
       }
@@ -75,6 +76,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     Emitter<SignupState> emit,
   ) async {
     emit(state.copyWith(status: StatusUtil.loading));
+    event.signupRequestModel!.fcm_token = NetworkService.fcmToken!;
     ApiResponse response = await signupService.createAccount(
       event.signupRequestModel!,
     );
@@ -84,6 +86,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
           status: StatusUtil.success,
           message: response.message,
           signupRequestModel: response.data,
+          page: 0,
         ),
       );
     } else {

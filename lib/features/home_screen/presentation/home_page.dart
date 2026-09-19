@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:tempogo/core/network/websocket.dart';
 import 'package:tempogo/core/utils/color.dart';
@@ -18,6 +19,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:tempogo/features/home_screen/model/route_request_model.dart';
 import 'package:tempogo/main.dart';
 import 'package:tempogo/shared_widgets/custom_button.dart';
+import 'package:tempogo/shared_widgets/custom_text.dart';
 import 'package:tempogo/shared_widgets/custom_textformfield.dart';
 
 class HomePage extends StatefulWidget {
@@ -30,14 +32,27 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final MapController _mapController = MapController();
   final TextEditingController searchConteroller = TextEditingController();
+  final TextEditingController priceConteroller = TextEditingController();
+  Rider? destination;
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     context.read<HomeBloc>().add(LiveLocationEvent());
-  //   });
-  // }
+  String? role;
+
+  @override
+  void initState() {
+    super.initState();
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   context.read<HomeBloc>().add(LiveLocationEvent());
+    // });
+    getRole();
+  }
+
+  getRole() async {
+    String getrole = await LocalStorage.getString(LocalStorage.role);
+
+    setState(() {
+      role = getrole;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +85,18 @@ class _HomePageState extends State<HomePage> {
                   FlutterMap(
                     mapController: _mapController,
                     options: MapOptions(
+                      onMapEvent: (event) {
+                        if (event is MapEventMove) {
+                          if (state.isCentered == true) {
+                            context.read<HomeBloc>().add(
+                              CenterPositionEvent(false),
+                            );
+                          }
+                        }
+                      },
+                      interactionOptions: const InteractionOptions(
+                        flags: InteractiveFlag.all,
+                      ),
                       initialCenter: state.currentPosition != null
                           ? LatLng(
                               state.currentPosition!.latitude,
@@ -98,23 +125,33 @@ class _HomePageState extends State<HomePage> {
                         userAgentPackageName: 'com.tempogo.app',
                       ),
 
-                      CurrentLocationLayer(
-                        alignPositionOnUpdate: AlignOnUpdate.always,
-                        alignDirectionOnUpdate: AlignOnUpdate.never,
+                      BlocBuilder<HomeBloc, HomeState>(
+                        builder: (context, state) => CurrentLocationLayer(
+                          alignPositionOnUpdate: state.alignPositionOnUpdate!,
+                          alignDirectionOnUpdate: AlignOnUpdate.never,
 
-                        style: LocationMarkerStyle(
-                          marker: const DefaultLocationMarker(
-                            child: Icon(Icons.person, color: Colors.white),
+                          style: LocationMarkerStyle(
+                            marker: DefaultLocationMarker(
+                              child: role == "PASSENGER"
+                                  ? Icon(Icons.person, color: Colors.white)
+                                  : Transform.scale(
+                                      scale: 0.7, // 👈 shrink to half
+                                      child: SvgPicture.asset(
+                                        'assets/icons/tempo.svg',
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                            ),
+                            markerSize: const Size(40, 40),
+                            markerDirection: MarkerDirection.heading,
                           ),
-                          markerSize: const Size(40, 40),
-                          markerDirection: MarkerDirection.heading,
                         ),
                       ),
+
                       BlocBuilder<HomeBloc, HomeState>(
                         builder: (context, state) {
                           if (state.routeRespondModel?.polyline?.isNotEmpty ??
                               false) {
-                            print(state.routeRespondModel!.polyline);
                             return PolylineLayer(
                               polylines: [
                                 Polyline(
@@ -133,6 +170,62 @@ class _HomePageState extends State<HomePage> {
                           }
                         },
                       ),
+                      BlocBuilder<HomeBloc, HomeState>(
+                        builder: (context, state) {
+                          final riders = role == "PASSENGER"
+                              ? (state.nearbyRiders ?? [])
+                              : [];
+
+                          final passengers = role == "RIDER"
+                              ? (state.nearbyPassengers ?? [])
+                              : [];
+
+                          return MarkerLayer(
+                            markers: [
+                              ...riders.map((r) {
+                                final rider = r.rider!;
+                                return Marker(
+                                  point: LatLng(rider.lat!, rider.lng!),
+                                  width: 40,
+                                  height: 40,
+                                  child: Column(
+                                    children: [
+                                      Icon(
+                                        Icons.car_rental,
+                                        color: Colors.blue,
+                                      ),
+                                      CustomText(
+                                        text: rider.tempoPlateNumber!,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                              ...passengers.map((p) {
+                                final passenger = p.passenger!;
+                                return Marker(
+                                  point: LatLng(passenger.lat!, passenger.lng!),
+                                  width: 40,
+                                  height: 40,
+                                  child: Column(
+                                    children: [
+                                      Icon(Icons.person, color: Colors.orange),
+                                      CustomText(
+                                        text: passenger.fullName!,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                            ],
+                          );
+                        },
+                      ),
                     ],
                   ),
                   state.status == StatusUtil.loading
@@ -141,6 +234,18 @@ class _HomePageState extends State<HomePage> {
                           MediaQuery.of(context).size.height,
                         )
                       : const SizedBox(),
+                  Positioned(
+                    bottom: 100,
+                    right: 15,
+                    child: IconButton(
+                      onPressed: () {
+                        context.read<HomeBloc>().add(CenterPositionEvent(true));
+                      },
+                      iconSize: 35,
+                      color: tertiary,
+                      icon: Icon(Icons.my_location_outlined),
+                    ),
+                  ),
                 ],
               );
             },
@@ -195,131 +300,215 @@ class _HomePageState extends State<HomePage> {
                       ),
                       child: SingleChildScrollView(
                         controller: controller,
-                        child: Column(
-                          children: [
-                            CustomTextFormField(
-                              controller: searchConteroller,
-                              labelText: "Where you want to go?",
-                              onChanged: (location) {
-                                context.read<HomeBloc>().add(
-                                  RoutingEvent(address: location),
-                                );
-                              },
-                            ),
-                            SizedBox(height: 10),
-                            BlocBuilder<HomeBloc, HomeState>(
-                              builder: (context, state) {
-                                if (state.searchResult != null &&
-                                    state.searchResult!.isNotEmpty) {
-                                  return Container(
-                                    color: white,
-                                    height: 100,
-                                    child: ListView.builder(
-                                      itemCount: state.searchResult!.length,
-                                      itemBuilder: (context, index) {
-                                        final result =
-                                            state.searchResult![index];
-                                        return ListTile(
-                                          title: Text(result.name ?? ""),
-                                          onTap: () {
-                                            final double? endLat =
-                                                double.tryParse(
-                                                  result.lat?.toString() ?? "",
+                        child: BlocBuilder<HomeBloc, HomeState>(
+                          builder: (context, state) => Column(
+                            children: [
+                              Visibility(
+                                visible: state.visible!,
+                                child: Container(
+                                  padding: EdgeInsets.all(10),
+                                  width: MediaQuery.of(context).size.width,
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: Colors.black,
+                                      width: 1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.location_on, color: primary),
+                                      CustomText(text: "Your Current Location"),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              CustomTextFormField(
+                                controller: searchConteroller,
+                                labelText: "Where you want to go?",
+                                onChanged: (location) {
+                                  context.read<HomeBloc>().add(
+                                    RoutingEvent(address: location),
+                                  );
+                                },
+                              ),
+                              SizedBox(height: 10),
+                              Visibility(
+                                visible: state.visible!,
+                                child: CustomTextFormField(
+                                  keyboardType: TextInputType.number,
+                                  controller: priceConteroller,
+                                  labelText: "Offer your price.",
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              BlocBuilder<HomeBloc, HomeState>(
+                                builder: (context, state) {
+                                  if (state.searchResult != null &&
+                                      state.searchResult!.isNotEmpty) {
+                                    int count = state.searchResult!.length;
+                                    return Container(
+                                      color: const Color.fromARGB(
+                                        255,
+                                        192,
+                                        114,
+                                        114,
+                                      ),
+                                      height: 100,
+                                      child: ListView.builder(
+                                        itemCount: count,
+                                        itemBuilder: (context, index) {
+                                          final result =
+                                              state.searchResult![index];
+                                          return ListTile(
+                                            title: Text(result.name ?? ""),
+                                            onTap: () {
+                                              final double? endLat =
+                                                  double.tryParse(
+                                                    result.lat?.toString() ??
+                                                        "",
+                                                  );
+                                              final double? endLon =
+                                                  double.tryParse(
+                                                    result.lon?.toString() ??
+                                                        "",
+                                                  );
+                                              if ((state.currentPosition !=
+                                                          null ||
+                                                      locationResponse !=
+                                                          null) &&
+                                                  endLat != null &&
+                                                  endLon != null) {
+                                                destination = Rider(
+                                                  lat: endLat,
+                                                  lng: endLon,
                                                 );
-                                            final double? endLon =
-                                                double.tryParse(
-                                                  result.lon?.toString() ?? "",
+                                                searchConteroller.text =
+                                                    result.name!;
+                                                context.read<HomeBloc>().add(
+                                                  ClearSearchResult(),
                                                 );
-                                            if (state.currentPosition != null &&
-                                                endLat != null &&
-                                                endLon != null) {
+                                              } else {
+                                                debugPrint(
+                                                  "⚠️ RouteRequestModel not built: one of the coordinates is null",
+                                                );
+                                              }
+                                            },
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  }
+                                  return const SizedBox.shrink();
+                                },
+                              ),
+                              const SizedBox(height: 20),
+                              Row(
+                                children: [
+                                  role == "PASSENGER"
+                                      ? BlocBuilder<HomeBloc, HomeState>(
+                                          builder: (context, state) =>
+                                              CustomButton(
+                                                backgroundColor:
+                                                    (!state.visible!)
+                                                    ? primary
+                                                    : neutral,
+                                                onPressed: () {
+                                                  context.read<HomeBloc>().add(
+                                                    ToggleVisibilityEvent(),
+                                                  );
+                                                },
+                                                btnName: (!state.visible!)
+                                                    ? "Reserve"
+                                                    : "Wait",
+                                                width:
+                                                    MediaQuery.of(
+                                                      context,
+                                                    ).size.width *
+                                                    0.3,
+                                                height: 60,
+                                              ),
+                                        )
+                                      : SizedBox(),
+                                  const Spacer(),
+                                  BlocConsumer<HomeBloc, HomeState>(
+                                    builder: (context, state) => !state.visible!
+                                        ? CustomButton(
+                                            onPressed: () {
                                               context.read<HomeBloc>().add(
-                                                GenerateRouteEvent(
-                                                  point: RouteRequestModel(
-                                                    start: Start(
-                                                      lat: state
-                                                          .currentPosition!
-                                                          .latitude,
-                                                      lng: state
-                                                          .currentPosition!
-                                                          .longitude,
-                                                    ),
-                                                    end: End(
-                                                      lat: endLat,
-                                                      lng: endLon,
-                                                    ),
-                                                  ),
-                                                ),
+                                                UserActiveStatusEvent(),
                                               );
                                               Navigator.pop(context);
-                                            } else {
-                                              debugPrint(
-                                                "⚠️ RouteRequestModel not built: one of the coordinates is null",
+                                            },
+                                            btnName: !state.isActive!
+                                                ? "Go Online"
+                                                : "Go Offline",
+                                            width:
+                                                MediaQuery.of(
+                                                  context,
+                                                ).size.width *
+                                                0.3,
+                                            height: 60,
+                                            backgroundColor: state.isActive!
+                                                ? neutral
+                                                : Colors.greenAccent,
+                                            textColor: state.isActive!
+                                                ? white
+                                                : neutral,
+                                          )
+                                        : CustomButton(
+                                            onPressed: () {
+                                              context.read<HomeBloc>().add(
+                                                RequestRide(
+                                                  routeRequestModel:
+                                                      RouteRequestModel(
+                                                        pickup: Rider(
+                                                          lat: locationResponse!
+                                                              .latitude,
+                                                          lng: locationResponse!
+                                                              .latitude,
+                                                        ),
+                                                        destination:
+                                                            destination!,
+                                                        price: int.tryParse(
+                                                          priceConteroller.text,
+                                                        ),
+                                                      ),
+                                                ),
                                               );
-                                            }
-                                          },
-                                        );
-                                      },
-                                    ),
-                                  );
-                                }
-                                return const SizedBox.shrink();
-                              },
-                            ),
-                            const SizedBox(height: 20),
-                            Row(
-                              children: [
-                                CustomButton(
-                                  onPressed: () {},
-                                  btnName: "Reserve",
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.3,
-                                  height: 60,
-                                ),
-                                const Spacer(),
-                                BlocConsumer<HomeBloc, HomeState>(
-                                  builder: (context, state) => CustomButton(
-                                    onPressed: () {
-                                      context.read<HomeBloc>().add(
-                                        LiveLocationEvent(
-                                          isActive: state.isActive!
-                                              ? false
-                                              : true,
-                                        ),
-                                      );
-                                      Navigator.pop(context);
-                                    },
-                                    btnName: state.isActive!
-                                        ? "Go Offline"
-                                        : "Go Active",
-                                    width:
-                                        MediaQuery.of(context).size.width * 0.3,
-                                    height: 60,
-                                    backgroundColor: state.isActive!
-                                        ? neutral
-                                        : Colors.greenAccent,
-                                    textColor: state.isActive!
-                                        ? white
-                                        : neutral,
+                                            },
+                                            btnName: "Offer",
+                                            width:
+                                                MediaQuery.of(
+                                                  context,
+                                                ).size.width *
+                                                0.3,
+                                            height: 60,
+                                          ),
+                                    listener:
+                                        (
+                                          BuildContext context,
+                                          HomeState state,
+                                        ) {
+                                          if (state.isActive!) {
+                                            displaySnackBar(
+                                              "You're Online.",
+                                              context,
+                                            );
+                                          } else {
+                                            displayErrorSnackBar(
+                                              "You're offline.",
+                                              context,
+                                            );
+                                          }
+                                        },
                                   ),
-                                  listener:
-                                      (BuildContext context, HomeState state) {
-                                        if (state.isActive!) {
-                                          displaySnackBar(
-                                            "You're Online.",
-                                            context,
-                                          );
-                                        } else {
-                                          displayErrorSnackBar(
-                                            "You're offline.",
-                                            context,
-                                          );
-                                        }
-                                      },
-                                ),
-                              ],
-                            ),
-                          ],
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

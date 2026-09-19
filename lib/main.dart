@@ -1,7 +1,9 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:tempogo/core/network/network_service.dart';
 import 'package:tempogo/core/utils/injection_container.dart';
 import 'package:tempogo/core/utils/location.dart';
 import 'package:tempogo/features/forgot_password_screen/bloc/forgot_password_bloc.dart';
@@ -18,13 +20,15 @@ import 'package:tempogo/features/signup_screen/bloc/signup_bloc.dart';
 import 'package:tempogo/features/signup_screen/presentation/signup_page.dart';
 import 'package:tempogo/features/signup_screen/service/signup_service.dart';
 import 'package:tempogo/features/splash_screen/presentation/splash_screen.dart';
+import 'package:tempogo/firebase_options.dart';
 
 void main() async {
-  // await GoogleSignIn.instance.initialize(
-  //   serverClientId:
-  //       '130412976513-tqk4tan5egclb7532iot8006r0tk508b.apps.googleusercontent.com',
-  // );
+  await GoogleSignIn.instance.initialize(
+    serverClientId:
+        '967322180487-ki4g5thuui2v7vp2aebks131f89nkc8c.apps.googleusercontent.com',
+  );
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   setupLocator();
   await getLocation();
   runApp(const MyApp());
@@ -35,10 +39,28 @@ getLocation() async {
   locationResponse = await Location.determinePosition();
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+    initializeFirebaseNotifications();
+  }
+
+  final NetworkService service = NetworkService();
+  Future<void> initializeFirebaseNotifications() async {
+    await service.initNotifications();
+    await service.createNotificationChannel();
+    await service.notificationsPermission();
+    service.configureFirebaseMessaging();
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -63,7 +85,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'Flutter Demo',
         theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-        home: SplashScreen(),
+        home: HomePage(),
       ),
     );
   }

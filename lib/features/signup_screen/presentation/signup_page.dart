@@ -24,6 +24,8 @@ class SignupPage extends StatefulWidget {
 
 class _SignupPageState extends State<SignupPage> {
   final CustomController customController = CustomController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,19 +39,27 @@ class _SignupPageState extends State<SignupPage> {
               builder: (context, state) {
                 if (state.page == 0) {
                   return chooseUser(context);
-                } else if (state.page == 1 && state.userType == "Passenger") {
-                  return PassengerSignup(context, customController);
-                } else if (state.page == 1 && state.userType == "Rider") {
-                  return RiderSignup(context, customController);
+                } else if (state.page == 1 && state.userType == "PASSENGER") {
+                  return PassengerSignup(context, customController, _formKey);
+                } else if (state.page == 1 && state.userType == "RIDER") {
+                  return RiderSignup(context, customController, _formKey);
                 }
                 return SizedBox();
               },
               listener: (context, state) {
                 if (state.status == StatusUtil.success) {
                   displaySnackBar(state.message!, context);
-                } else if (state.status == StatusUtil.error) {
+                  RoutesGenerator.navigateToPageWithoutStack(
+                    context,
+                    Routes.loginRoutes,
+                  );
+                } else if (state.imgUploadStatus == StatusUtil.success) {
+                  displaySnackBar(state.message!, context);
+                } else if (state.status == StatusUtil.error ||
+                    state.imgUploadStatus == StatusUtil.error) {
                   displayErrorSnackBar(state.message!, context);
-                } else if (state.status == StatusUtil.loading) {
+                } else if (state.status == StatusUtil.loading ||
+                    state.imgUploadStatus == StatusUtil.loading) {
                   backdropfilter(context, MediaQuery.of(context).size.height);
                 }
               },
@@ -62,7 +72,7 @@ class _SignupPageState extends State<SignupPage> {
 }
 
 Widget chooseUser(BuildContext context) {
-  List<String> userTypeList = ["Passenger", "Rider"];
+  List<String> userTypeList = ["PASSENGER", "RIDER"];
   List<String> paraList = ["I want to ride.", "I want to drive."];
   List<IconData> iconList = [Icons.person_outline, Icons.local_taxi_outlined];
   return Padding(
@@ -221,9 +231,8 @@ Widget chooseUser(BuildContext context) {
 Widget PassengerSignup(
   BuildContext context,
   CustomController customController,
+  GlobalKey<FormState> _formKey,
 ) {
-  final _formKey = GlobalKey<FormState>();
-
   return Column(
     children: [
       HeroSection(context),
@@ -511,8 +520,11 @@ Widget PassengerSignup(
 }
 
 // Rider Signup
-Widget RiderSignup(BuildContext context, CustomController customController) {
-  final _formKey = GlobalKey<FormState>();
+Widget RiderSignup(
+  BuildContext context,
+  CustomController customController,
+  GlobalKey<FormState> _formKey,
+) {
   return Column(
     children: [
       HeroSection(context),

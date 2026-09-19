@@ -8,6 +8,7 @@ class SignupRequestModel {
   String? governmentIdNumber;
   String? tempoPlateNumber;
   String? govIdUrl;
+  String? fcm_token;
 
   SignupRequestModel({
     this.fullName,
@@ -19,6 +20,7 @@ class SignupRequestModel {
     this.tempoPlateNumber,
     this.govIdUrl,
     this.role,
+    this.fcm_token,
   });
 
   SignupRequestModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +33,7 @@ class SignupRequestModel {
     governmentIdNumber = json['governmentIdNumber'];
     tempoPlateNumber = json['tempoPlateNumber'];
     govIdUrl = json['govIdUrl'];
+    fcm_token = json['fcm_token'];
   }
 
   Map<String, dynamic> toJson() {
@@ -44,6 +47,7 @@ class SignupRequestModel {
     data['governmentIdNumber'] = this.governmentIdNumber;
     data['tempoPlateNumber'] = this.tempoPlateNumber;
     data['govIdUrl'] = this.govIdUrl;
+    data['fcm_token'] = this.fcm_token;
     return data;
   }
 }

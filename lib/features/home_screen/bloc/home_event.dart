@@ -14,6 +14,8 @@ class RoutingEvent extends HomeEvent {
   List<Object?> get props => [address];
 }
 
+class ToggleVisibilityEvent extends HomeEvent {}
+
 class GenerateRouteEvent extends HomeEvent {
   final RouteRequestModel? point;
   GenerateRouteEvent({required this.point});
@@ -28,10 +30,28 @@ class LiveLocationEvent extends HomeEvent {
   List<Object?> get props => [isActive];
 }
 
-class PassengerActiveStatusEvent extends HomeEvent {}
+class UserActiveStatusEvent extends HomeEvent {}
 
 class UpdatePositionEvent extends HomeEvent {
   final Position position;
 
   UpdatePositionEvent(this.position);
+  @override
+  List<Object?> get props => [position];
 }
+
+class RequestRide extends HomeEvent {
+  final RouteRequestModel? routeRequestModel;
+  RequestRide({this.routeRequestModel});
+  @override
+  List<Object?> get props => [routeRequestModel];
+}
+
+class CenterPositionEvent extends HomeEvent {
+  final bool? isCentered;
+  CenterPositionEvent(this.isCentered);
+  @override
+  List<Object?> get props => [isCentered];
+}
+
+class ClearSearchResult extends HomeEvent {}

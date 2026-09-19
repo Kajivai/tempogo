@@ -8,22 +8,25 @@ class SignupState extends Equatable {
   final StatusUtil? status;
   final bool? isVisible, isChecked;
   final SignupRequestModel? signupRequestModel;
+  final StatusUtil? imgUploadStatus;
   SignupState({
     this.selectedIndex = 0,
     this.page = 0,
-    this.userType = "Passenger",
+    this.userType = "PASSENGER",
     this.status = StatusUtil.none,
     this.message,
     this.isVisible = false,
     this.isChecked = false,
     this.imgUrl,
     this.signupRequestModel,
+    this.imgUploadStatus = StatusUtil.none,
   });
   SignupState copyWith({
     int? selectedIndex,
     int? page,
     String? userType,
     StatusUtil? status,
+    StatusUtil? imgUploadStatus,
     String? message,
     bool? isVisible,
     bool? isChecked,
@@ -40,6 +43,7 @@ class SignupState extends Equatable {
       isChecked: isChecked ?? this.isChecked,
       imgUrl: imgUrl ?? this.imgUrl,
       signupRequestModel: signupRequestModel ?? this.signupRequestModel,
+      imgUploadStatus: imgUploadStatus ?? this.imgUploadStatus,
     );
   }
 
@@ -54,5 +58,6 @@ class SignupState extends Equatable {
     isChecked,
     imgUrl,
     signupRequestModel,
+    imgUploadStatus,
   ];
 }
