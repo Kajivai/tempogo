@@ -77,7 +77,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       emit(
         state.copyWith(
           isCentered: event.isCentered,
-          alignPositionOnUpdate: AlignOnUpdate.always,
+          alignPositionOnUpdate: AlignOnUpdate.once,
         ),
       );
     } else if (event.isCentered == false) {

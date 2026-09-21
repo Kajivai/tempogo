@@ -1,9 +1,12 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:tempogo/core/routes/routes.dart';
-import 'package:tempogo/core/utils/notification_response_data.dart';
+import 'package:tempogo/core/utils/injection_container.dart';
+import 'package:tempogo/features/notification_screen/bloc/notification_bloc.dart';
+import 'package:tempogo/features/notification_screen/bloc/notification_event.dart';
 import 'package:tempogo/features/signup_screen/model/signup_request_model.dart';
 
 class NetworkService {
@@ -80,7 +83,9 @@ class NetworkService {
       print(
         '🔔 onMessage FIRED: title=${message.notification?.title} data=${message.data}',
       );
-      NotificationResponseData.rideRequestList!.add(message);
+
+      getIt<NotificationBloc>().add(NewRideRequestEvent(message.data));
+
       showNotification(
         message.notification?.title ?? 'New Notification',
         message.notification?.body ?? '',

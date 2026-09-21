@@ -56,6 +56,8 @@ dependencies:
   firebase_messaging: ^16.7.0
   flutter_local_notifications: ^22.3.0
   firebase_auth: ^6.5.7
+  google_nav_bar: ^5.0.7
+  easy_stepper: ^1.2.0
   
 
 dev_dependencies:

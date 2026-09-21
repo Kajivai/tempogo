@@ -15,6 +15,8 @@ import 'package:tempogo/features/home_screen/service/home_service.dart';
 import 'package:tempogo/features/login_screen/bloc/login_bloc.dart';
 import 'package:tempogo/features/login_screen/presentation/login_page.dart';
 import 'package:tempogo/features/login_screen/service/login_service.dart';
+import 'package:tempogo/features/notification_screen/bloc/notification_bloc.dart';
+import 'package:tempogo/features/notification_screen/service/notification_service.dart';
 import 'package:tempogo/features/onboarding_screen/bloc/onboarding_bloc.dart';
 import 'package:tempogo/features/signup_screen/bloc/signup_bloc.dart';
 import 'package:tempogo/features/signup_screen/presentation/signup_page.dart';
@@ -80,8 +82,10 @@ class _MyAppState extends State<MyApp> {
           create: (BuildContext context) =>
               HomeBloc(getIt<HomeService>(), getIt()),
         ),
+        BlocProvider(create: (_) => getIt<NotificationBloc>()),
       ],
       child: MaterialApp(
+        navigatorKey: service.firebaseNavigatorKey,
         debugShowCheckedModeBanner: false,
         title: 'Flutter Demo',
         theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),

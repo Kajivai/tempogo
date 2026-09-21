@@ -6,7 +6,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:tempogo/core/network/websocket.dart';
+import 'package:tempogo/core/routes/routes_generator.dart';
 import 'package:tempogo/core/utils/color.dart';
 import 'package:tempogo/core/utils/helper.dart';
 import 'package:tempogo/core/utils/local_storage.dart';
@@ -135,7 +137,7 @@ class _HomePageState extends State<HomePage> {
                               child: role == "PASSENGER"
                                   ? Icon(Icons.person, color: Colors.white)
                                   : Transform.scale(
-                                      scale: 0.7, // 👈 shrink to half
+                                      scale: 0.7,
                                       child: SvgPicture.asset(
                                         'assets/icons/tempo.svg',
                                         color: Colors.white,
@@ -303,6 +305,7 @@ class _HomePageState extends State<HomePage> {
                         child: BlocBuilder<HomeBloc, HomeState>(
                           builder: (context, state) => Column(
                             children: [
+                              SizedBox(height: 10),
                               Visibility(
                                 visible: state.visible!,
                                 child: Container(
@@ -520,6 +523,7 @@ class _HomePageState extends State<HomePage> {
         },
         child: const Icon(Icons.keyboard_arrow_up),
       ),
+      bottomNavigationBar: BottomNavbar(context, 0),
     );
   }
 }

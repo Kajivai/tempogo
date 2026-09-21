@@ -10,6 +10,9 @@ import 'package:tempogo/features/home_screen/service/home_service_impl.dart';
 import 'package:tempogo/features/login_screen/bloc/login_bloc.dart';
 import 'package:tempogo/features/login_screen/service/login_service.dart';
 import 'package:tempogo/features/login_screen/service/login_service_impl.dart';
+import 'package:tempogo/features/notification_screen/bloc/notification_bloc.dart';
+import 'package:tempogo/features/notification_screen/service/notification_service.dart';
+import 'package:tempogo/features/notification_screen/service/notification_service_impl.dart';
 import 'package:tempogo/features/signup_screen/bloc/signup_bloc.dart';
 import 'package:tempogo/features/signup_screen/service/signup_service.dart';
 import 'package:tempogo/features/signup_screen/service/signup_service_impl.dart';
@@ -26,10 +29,16 @@ Future<void> setupLocator() async {
     () => ForgotPasswordServiceImpl(getIt()),
   );
   getIt.registerLazySingleton<HomeService>(() => HomeServiceImpl(getIt()));
+  getIt.registerLazySingleton<NotificationService>(
+    () => NotificationServiceImpl(getIt()),
+  );
 
-  // //bloc
+  //bloc
   getIt.registerFactory<LoginBloc>(() => LoginBloc(getIt()));
   getIt.registerFactory<SignupBloc>(() => SignupBloc(getIt()));
   getIt.registerFactory<ForgotPasswordBloc>(() => ForgotPasswordBloc(getIt()));
   getIt.registerFactory<HomeBloc>(() => HomeBloc(getIt(), getIt()));
+  getIt.registerLazySingleton<NotificationBloc>(
+    () => NotificationBloc(getIt()),
+  );
 }
