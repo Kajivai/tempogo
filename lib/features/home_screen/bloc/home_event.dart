@@ -55,3 +55,10 @@ class CenterPositionEvent extends HomeEvent {
 }
 
 class ClearSearchResult extends HomeEvent {}
+
+class CancelRideRequest extends HomeEvent {
+  String? reqId;
+  CancelRideRequest(this.reqId);
+  @override
+  List<Object?> get props => [reqId];
+}

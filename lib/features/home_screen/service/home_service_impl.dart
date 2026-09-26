@@ -67,4 +67,17 @@ class HomeServiceImpl extends HomeService {
           : null,
     );
   }
+
+  @override
+  Future<ApiResponse<String>> cancelRide(String reqId) async {
+    final response = await dioHttp.post(
+      url: ApiConst.cancelRide,
+      token: await LocalStorage.getString(LocalStorage.token),
+      data: {"request_id": reqId},
+    );
+    return ApiResponse<String>(
+      success: response.success,
+      message: response.message,
+    );
+  }
 }

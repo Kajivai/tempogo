@@ -9,25 +9,43 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   final NotificationService notificationService;
   NotificationBloc(this.notificationService) : super(NotificationState()) {
     on<ToggleInfoVisibility>((event, emit) {
-      if (state.isVisible == false) {
-        emit(
-          state.copyWith(isVisible: true, selectedIndex: event.selectedIndex),
+      // Clone current visibility list
+      final updatedVisibility = List<bool>.from(state.isVisible ?? []);
+
+      // Ensure visibility list matches rideRequestList length
+      if (updatedVisibility.length < state.rideRequestList.length) {
+        updatedVisibility.addAll(
+          List<bool>.filled(
+            state.rideRequestList.length - updatedVisibility.length,
+            false,
+          ),
         );
-      } else {
-        emit(state.copyWith(isVisible: false));
       }
+
+      // Flip the value at the selected index
+      final index = event.selectedIndex!;
+      updatedVisibility[index] = !updatedVisibility[index];
+
+      emit(state.copyWith(isVisible: updatedVisibility, selectedIndex: index));
     });
+
     on<NewRideRequestEvent>((event, emit) {
       final updatedList = List<NotificationModel>.from(state.rideRequestList);
 
+      // Insert new ride request at the top
       updatedList.insert(0, NotificationModel.fromJson(event.data));
 
       final initials = getPassengerInitials(updatedList);
+
+      // Expand visibility list with a default false at the same index
+      final updatedVisibility = List<bool>.from(state.isVisible ?? []);
+      updatedVisibility.insert(0, false);
 
       emit(
         state.copyWith(
           rideRequestList: updatedList,
           passengerInitialsList: initials,
+          isVisible: updatedVisibility,
         ),
       );
     });

@@ -15,4 +15,5 @@ abstract class HomeService {
   Future<ApiResponse<RideRequestResponseModel>> requestRide(
     RouteRequestModel requestInfo,
   );
+  Future<ApiResponse<String>> cancelRide(String reqId);
 }

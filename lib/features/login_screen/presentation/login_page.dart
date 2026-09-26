@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tempogo/core/network/network_service.dart';
 import 'package:tempogo/core/routes/routes.dart';
 import 'package:tempogo/core/routes/routes_generator.dart';
 import 'package:tempogo/core/utils/color.dart';
@@ -177,6 +178,7 @@ Widget LoginUi(
                           LoginRequestModel(
                             email: emailController.text,
                             password: passwordController.text,
+                            fcm_token: NetworkService.fcmToken,
                           ),
                         ),
                       );

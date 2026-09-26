@@ -40,7 +40,7 @@ class HomeState extends Equatable {
     this.visible = false,
     this.alignPositionOnUpdate = AlignOnUpdate.never,
     this.isCentered = false,
-    this.rideRequestStatus = RideStatus.pending,
+    this.rideRequestStatus = RideStatus.none,
     this.requestResponseModel,
   });
   HomeState copyWith({

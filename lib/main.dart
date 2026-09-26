@@ -25,12 +25,12 @@ import 'package:tempogo/features/splash_screen/presentation/splash_screen.dart';
 import 'package:tempogo/firebase_options.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await GoogleSignIn.instance.initialize(
     serverClientId:
         '967322180487-ki4g5thuui2v7vp2aebks131f89nkc8c.apps.googleusercontent.com',
   );
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   setupLocator();
   await getLocation();
   runApp(const MyApp());

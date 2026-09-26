@@ -42,6 +42,24 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     _passengersSub = ws.passengersStream.listen((passengers) {
       emit(state.copyWith(nearbyPassengers: passengers));
     });
+    on<CancelRideRequest>((event, emit) async {
+      final response = await homeService.cancelRide(event.reqId!);
+      if (response.success) {
+        emit(
+          state.copyWith(
+            rideRequestStatus: RideStatus.cancelled,
+            message: response.message,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            rideRequestStatus: RideStatus.error,
+            message: response.message,
+          ),
+        );
+      }
+    });
   }
 
   @override
@@ -57,7 +75,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     if (response.success) {
       emit(
         state.copyWith(
-          rideRequestStatus: RideStatus.success,
+          rideRequestStatus: RideStatus.pending,
           message: response.message,
           requestResponseModel: response.data,
         ),
@@ -65,7 +83,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     } else {
       emit(
         state.copyWith(
-          rideRequestStatus: RideStatus.cancelled,
+          rideRequestStatus: RideStatus.error,
           message: response.message,
         ),
       );
@@ -125,7 +143,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     emit(state.copyWith(status: StatusUtil.loading));
     final ApiResponse response = await homeService.getCoordinates(event.point!);
-    if (response.type == ApiStatus.success) {
+    if (response.success) {
       emit(
         state.copyWith(
           status: StatusUtil.success,
@@ -154,8 +172,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
     if (isAllowedRole && event.isActive == true) {
       if (!ws.isConnected) {
-        // 🔧 connect() now needs the role too, so incoming "SUCCESS"
-        // nearby-list payloads can be parsed into the right typed list.
         ws.connect(token, role);
       }
       await state.positionStream?.cancel();
@@ -184,14 +200,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             ),
           ).listen((position) {
             ws.sendLocation(position.latitude, position.longitude);
-            // 🔧 removed: ws.getNearbyUsers(role) — that call tried to add
-            // a second listener to a single-subscription stream on every
-            // GPS tick and would throw "Stream has already been listened
-            // to." The backend already pushes an updated nearby list after
-            // every LOCATION_UPDATE it processes; ridersStream/
-            // passengersStream (subscribed to above, once) pick it up.
-
-            // ✅ use event instead of emit
             add(UpdatePositionEvent(position));
           });
 

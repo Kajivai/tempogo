@@ -4,20 +4,20 @@ import 'package:tempogo/features/notification_screen/model/notification_model.da
 class NotificationState extends Equatable {
   final List<NotificationModel> rideRequestList;
   final List<String> passengerInitialsList;
-  final bool? isVisible;
+  final List<bool>? isVisible;
   final int? selectedIndex;
 
   const NotificationState({
     this.rideRequestList = const [],
     this.passengerInitialsList = const [],
-    this.isVisible = false,
+    this.isVisible = const [],
     this.selectedIndex,
   });
 
   NotificationState copyWith({
     List<NotificationModel>? rideRequestList,
     List<String>? passengerInitialsList,
-    bool? isVisible,
+    List<bool>? isVisible,
     int? selectedIndex,
   }) {
     return NotificationState(
