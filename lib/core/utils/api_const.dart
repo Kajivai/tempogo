@@ -11,6 +11,7 @@ class ApiConst {
   static const String getCoordinates = "${mainPath}/routing/";
   static const String registerUser = "${mainPath}/register/";
   static const String login = "${mainPath}/login/";
+  static const String logout = "${mainPath}/logout/";
   static const String requestRide = "${mainPath}/request_ride/";
   static const String rejectRide = "${mainPath}/reject_ride/";
   static const String acceptRide = "${mainPath}/accept_ride/";

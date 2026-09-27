@@ -6,9 +6,14 @@ import 'package:tempogo/core/utils/helper.dart';
 import 'package:tempogo/core/utils/local_storage.dart';
 import 'package:tempogo/core/utils/path.dart';
 import 'package:tempogo/core/utils/string.dart';
+import 'package:tempogo/features/home_screen/bloc/home_bloc.dart';
+import 'package:tempogo/features/home_screen/bloc/home_event.dart';
+import 'package:tempogo/features/home_screen/model/get_rider_model.dart';
+import 'package:tempogo/features/home_screen/model/route_request_model.dart';
 import 'package:tempogo/features/notification_screen/bloc/notification_bloc.dart';
 import 'package:tempogo/features/notification_screen/bloc/notification_event.dart';
 import 'package:tempogo/features/notification_screen/bloc/notification_state.dart';
+import 'package:tempogo/main.dart';
 import 'package:tempogo/shared_widgets/custom_button.dart';
 import 'package:tempogo/shared_widgets/custom_text.dart';
 
@@ -261,15 +266,6 @@ class _NotificationPageState extends State<NotificationPage> {
                                           : const SizedBox.shrink(),
                                     ],
                                   ),
-
-                                  /// Detail panel — only built at all when
-                                  /// expanded, instead of being built eagerly
-                                  /// (and hidden) via Visibility. This avoids
-                                  /// null-check crashes on fields that are
-                                  /// only meaningful/available once a request
-                                  /// is actually selected, and avoids
-                                  /// rebuilding this whole block every tick
-                                  /// of timerStream for collapsed cards.
                                   if (isVisible)
                                     Column(
                                       children: [

@@ -43,4 +43,9 @@ class LocalStorage {
     int? value = pref.getInt(key);
     return value!;
   }
+
+  static Future<void> removeKey(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(key);
+  }
 }

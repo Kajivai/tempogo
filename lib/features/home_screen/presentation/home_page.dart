@@ -560,11 +560,32 @@ class _HomePageState extends State<HomePage> {
                                                       0.3,
                                                   height: 60,
                                                 ),
+                                          listenWhen: (previous, current) {
+                                            final activeChanged =
+                                                previous.isActive !=
+                                                current.isActive;
+                                            final legsChanged =
+                                                previous
+                                                    .routeRespondModel
+                                                    ?.legs !=
+                                                current.routeRespondModel?.legs;
+                                            return activeChanged || legsChanged;
+                                          },
                                           listener:
                                               (
                                                 BuildContext context,
                                                 HomeState state,
                                               ) {
+                                                if (state
+                                                            .routeRespondModel
+                                                            ?.legs !=
+                                                        null &&
+                                                    state
+                                                            .routeRespondModel!
+                                                            .legs !=
+                                                        null) {
+                                                  Navigator.pop(context);
+                                                }
                                                 if (state.isActive!) {
                                                   displaySnackBar(
                                                     "You're Online.",

@@ -6,4 +6,5 @@ class Routes {
   static const String homeRoutes = "/home";
   static const String forgotPasswordRoutes = "/forgotPassword";
   static const String notificationPageRoute = "/notification";
+  static const String profilePageRoute = "/profile";
 }

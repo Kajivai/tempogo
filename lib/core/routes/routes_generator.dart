@@ -5,6 +5,7 @@ import 'package:tempogo/features/home_screen/presentation/home_page.dart';
 import 'package:tempogo/features/login_screen/presentation/login_page.dart';
 import 'package:tempogo/features/notification_screen/presentation/notification_page.dart';
 import 'package:tempogo/features/onboarding_screen/presentation/onboarding_screen.dart';
+import 'package:tempogo/features/profile_page/presentation/profile_page.dart';
 import 'package:tempogo/features/signup_screen/presentation/signup_page.dart';
 
 class RoutesGenerator {
@@ -45,6 +46,8 @@ class RoutesGenerator {
         return MaterialPageRoute(builder: (_) => HomePage());
       case Routes.notificationPageRoute:
         return MaterialPageRoute(builder: (_) => NotificationPage());
+      case Routes.profilePageRoute:
+        return MaterialPageRoute(builder: (_) => ProfilePage());
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
