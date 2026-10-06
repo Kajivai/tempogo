@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tempogo/features/home_screen/bloc/home_state.dart';
+import 'package:tempogo/core/network/ride_event_bus.dart';
 import 'package:tempogo/features/notification_screen/bloc/notification_event.dart';
 import 'package:tempogo/features/notification_screen/bloc/notification_state.dart';
 import 'package:tempogo/features/notification_screen/model/notification_model.dart';
@@ -7,7 +7,10 @@ import 'package:tempogo/features/notification_screen/service/notification_servic
 
 class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   final NotificationService notificationService;
-  NotificationBloc(this.notificationService) : super(NotificationState()) {
+  final RideEventBus rideEventBus;
+
+  NotificationBloc(this.notificationService, this.rideEventBus)
+    : super(NotificationState()) {
     on<ToggleInfoVisibility>((event, emit) {
       // Clone current visibility list
       final updatedVisibility = List<bool>.from(state.isVisible ?? []);
@@ -32,12 +35,18 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     on<NewRideRequestEvent>((event, emit) {
       final updatedList = List<NotificationModel>.from(state.rideRequestList);
 
-      // Insert new ride request at the top
-      updatedList.insert(0, NotificationModel.fromJson(event.data));
+      final newItem = NotificationModel.fromJson(event.data);
+
+      final exists = updatedList.any(
+        (item) => item.requestId == newItem.requestId,
+      );
+
+      if (exists) return; // 🚫 prevent duplicate
+
+      updatedList.insert(0, newItem);
 
       final initials = getPassengerInitials(updatedList);
 
-      // Expand visibility list with a default false at the same index
       final updatedVisibility = List<bool>.from(state.isVisible ?? []);
       updatedVisibility.insert(0, false);
 
@@ -68,8 +77,44 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
         ),
       );
     });
+
+    on<RideRequestRemovedEvent>((event, emit) {
+      final index = state.rideRequestList.indexWhere(
+        (item) => item.requestId == event.requestId,
+      );
+      if (index == -1) return;
+
+      final updatedList = List<NotificationModel>.from(state.rideRequestList)
+        ..removeAt(index);
+
+      // Keep the per-card visibility flags aligned with the list.
+      final updatedVisibility = List<bool>.from(state.isVisible ?? []);
+      if (index < updatedVisibility.length) updatedVisibility.removeAt(index);
+
+      emit(
+        state.copyWith(
+          rideRequestList: updatedList,
+          passengerInitialsList: getPassengerInitials(updatedList),
+          isVisible: updatedVisibility,
+        ),
+      );
+    });
+
     on<AcceptRideRequestEvent>((event, emit) async {
-      await notificationService.acceptRideRequest(event.requestId);
+      final response = await notificationService.acceptRideRequest(
+        event.requestId,
+      );
+
+      // Hand the accepted ride (pickup/destination from accept_ride.php) to
+      // HomeBloc so it can generate the rider -> pickup -> destination route.
+      if (response.success && response.data is Map) {
+        rideEventBus.emit({
+          ...Map<String, dynamic>.from(response.data as Map),
+          'type': 'RIDE_ACCEPTED_LOCAL',
+          'request_id': event.requestId,
+        });
+      }
+
       final exists = state.rideRequestList.any(
         (item) => item.requestId == event.requestId,
       );

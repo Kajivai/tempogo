@@ -87,7 +87,7 @@ class _HomePageState extends State<HomePage> {
               return LiveMap(state);
             },
             listener: (context, state) {
-              if (state.currentPosition != null) {
+              if (state.isCentered == true && state.currentPosition != null) {
                 _mapController.move(
                   LatLng(
                     state.currentPosition!.latitude,
@@ -95,14 +95,9 @@ class _HomePageState extends State<HomePage> {
                   ),
                   18,
                 );
-              } else {
-                _mapController.move(
-                  LatLng(
-                    locationResponse!.latitude,
-                    locationResponse!.longitude,
-                  ),
-                  18,
-                );
+
+                // optional: reset after one move
+                context.read<HomeBloc>().add(CenterPositionEvent(false));
               }
             },
           ),
@@ -181,6 +176,23 @@ class _HomePageState extends State<HomePage> {
 
             BlocBuilder<HomeBloc, HomeState>(
               builder: (context, state) {
+                // If the bloc has a trimmed activePolyline (updated as the
+                // user moves), render that so the line shrinks as they travel.
+                // Fall back to the full static legs only before movement begins
+                // (activePolyline is null until the first position update).
+                if (state.activePolyline != null &&
+                    state.activePolyline!.isNotEmpty) {
+                  return PolylineLayer(
+                    polylines: [
+                      Polyline(
+                        points: state.activePolyline!,
+                        color: primary,
+                        strokeWidth: 5,
+                      ),
+                    ],
+                  );
+                }
+
                 final legs = state.routeRespondModel?.legs;
                 if (legs == null) return const SizedBox.shrink();
 
@@ -268,6 +280,28 @@ class _HomePageState extends State<HomePage> {
                         ),
                       );
                     }),
+                    // 👇 ADD THIS BELOW your existing markers
+                    if (state.rideRequestStatus == RideStatus.accepted &&
+                        state.peerLocation != null)
+                      Marker(
+                        point:
+                            state.animatedPeerLocation ?? state.peerLocation!,
+                        width: 50,
+                        height: 50,
+                        child: Column(
+                          children: [
+                            Icon(
+                              role == "RIDER" ? Icons.person : Icons.local_taxi,
+                              color: Colors.green,
+                            ),
+                            if (state.peerLabel != null)
+                              Text(
+                                state.peerLabel!,
+                                style: TextStyle(fontSize: 10),
+                              ),
+                          ],
+                        ),
+                      ),
                   ],
                 );
               },

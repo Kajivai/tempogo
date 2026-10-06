@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tempogo/core/network/network_service.dart';
 import 'package:tempogo/core/routes/routes.dart';
@@ -211,7 +212,9 @@ Widget LoginUi(
                 ),
                 SizedBox(height: 25),
                 CustomButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    context.read<LoginBloc>().add(LoginWithGoogleEvent());
+                  },
                   btnName: google,
                   img: googleImg,
                   textColor: white,

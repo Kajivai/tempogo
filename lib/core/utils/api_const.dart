@@ -1,8 +1,9 @@
 class ApiConst {
   static const String baseUrl = "http://10.0.2.2/";
+  static const String websocketUrl = "ws://192.168.1.69:8080";
+
   // static const String baseUrl =
   //     "https://overuse-steadfast-jaws.ngrok-free.dev/";
-  static const String websocketUrl = "ws://192.168.1.72:8080";
   // static const String websocketUrl =
   //     "wss://overuse-steadfast-jaws.ngrok-free.dev/ws";
 

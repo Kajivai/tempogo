@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tempogo/core/network/network_service.dart';
 import 'package:tempogo/core/utils/local_storage.dart';
@@ -10,8 +11,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final ProfileService profileService;
   ProfileBloc(this.profileService) : super(ProfileState()) {
     on<LogoutEvent>((event, emit) async {
-      LogoutModel info = LogoutModel(fcmToken: NetworkService.fcmToken);
-      final response = await profileService.logout(info);
+      final response = await profileService.logout();
       if (response.success) {
         LocalStorage.removeKey(LocalStorage.role);
         LocalStorage.removeKey(LocalStorage.token);

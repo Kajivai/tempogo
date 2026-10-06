@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:tempogo/core/network/dio_http.dart';
 import 'package:tempogo/core/response/api_response.dart';
 import 'package:tempogo/core/utils/api_const.dart';
@@ -9,10 +10,11 @@ class ProfileServiceImpl extends ProfileService {
   final DioHttp dioHttp;
   ProfileServiceImpl(this.dioHttp);
   @override
-  Future<ApiResponse<String>> logout(LogoutModel info) async {
+  Future<ApiResponse<String>> logout() async {
+    final token = await FirebaseMessaging.instance.getToken();
     final response = await dioHttp.post(
       url: ApiConst.logout,
-      data: info.toJson(),
+      data: {'fcm_token': token},
       token: await LocalStorage.getString(LocalStorage.token),
     );
     return ApiResponse<String>(

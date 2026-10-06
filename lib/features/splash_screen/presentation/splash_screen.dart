@@ -1,9 +1,12 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:tempogo/core/routes/routes.dart';
 import 'package:tempogo/core/routes/routes_generator.dart';
 import 'package:tempogo/core/utils/local_storage.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tempogo/features/home_screen/bloc/home_bloc.dart';
+import 'package:tempogo/features/home_screen/bloc/home_event.dart';
 import 'package:tempogo/core/utils/path.dart';
 import 'package:tempogo/features/onboarding_screen/presentation/onboarding_screen.dart';
 
@@ -39,6 +42,12 @@ class _SplashScreenState extends State<SplashScreen> {
         RoutesGenerator.navigateToPageWithoutStack(context, Routes.loginRoutes);
       } else {
         RoutesGenerator.navigateToPageWithoutStack(context, Routes.homeRoutes);
+        // Restore any in-progress ride state (polyline, acceptedId, etc.)
+        // after the home page has mounted. We post it as a microtask so
+        // HomeBloc is definitely listening before the event fires.
+        Future.microtask(() {
+          context.read<HomeBloc>().add(RestoreActiveRideEvent());
+        });
       }
     });
   }
@@ -46,10 +55,10 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<bool> isTokenExpired() async {
     String token = await LocalStorage.getString(LocalStorage.token);
 
-    if (token.isEmpty) return false; // no token saved → not expired
+    if (token.isEmpty) return true; // FIXED
 
     final parts = token.split('.');
-    if (parts.length != 3) return true; // invalid token
+    if (parts.length != 3) return true;
 
     try {
       final payload = utf8.decode(
@@ -61,6 +70,7 @@ class _SplashScreenState extends State<SplashScreen> {
       if (exp == null) return true;
 
       final expiryDate = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
+
       return DateTime.now().isAfter(expiryDate);
     } catch (e) {
       debugPrint("Token decode error: $e");

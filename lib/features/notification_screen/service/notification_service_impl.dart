@@ -25,6 +25,12 @@ class NotificationServiceImpl extends NotificationService {
       token: await LocalStorage.getString(LocalStorage.token),
       data: {"request_id": reqId},
     );
-    return ApiResponse(success: response.success, message: response.message);
+    // Keep `data`: it carries the pickup/destination the rider needs to
+    // generate the route right after accepting.
+    return ApiResponse(
+      success: response.success,
+      message: response.message,
+      data: response.data,
+    );
   }
 }

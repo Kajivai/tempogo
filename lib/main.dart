@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:tempogo/core/network/network_service.dart';
+import 'package:tempogo/core/network/ride_event_bus.dart';
 import 'package:tempogo/core/utils/injection_container.dart';
 import 'package:tempogo/core/utils/location.dart';
 import 'package:tempogo/features/forgot_password_screen/bloc/forgot_password_bloc.dart';
@@ -81,8 +82,9 @@ class _MyAppState extends State<MyApp> {
               ForgotPasswordBloc(getIt<ForgotPasswordService>()),
         ),
         BlocProvider(
+          lazy: false,
           create: (BuildContext context) =>
-              HomeBloc(getIt<HomeService>(), getIt()),
+              HomeBloc(getIt<HomeService>(), getIt(), getIt<RideEventBus>()),
         ),
         BlocProvider(create: (_) => getIt<NotificationBloc>()),
         BlocProvider(

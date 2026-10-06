@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mask_input_formatter/mask_input_formatter.dart';
 import 'package:tempogo/core/routes/routes.dart';
 import 'package:tempogo/core/routes/routes_generator.dart';
 import 'package:tempogo/core/utils/color.dart';
@@ -273,6 +274,7 @@ Widget PassengerSignup(
               SizedBox(height: 15),
               CustomTextFormField(
                 controller: customController.phoneController,
+                inputFormatters: [InputFormatter.phoneFormatter],
                 prefixIcon: Icon(Icons.call_outlined, color: secondary),
                 labelText: "Phone Number",
                 validator: (phone) {
@@ -465,31 +467,41 @@ Widget PassengerSignup(
                 ],
               ),
               SizedBox(height: 15),
-              CustomButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    context.read<SignupBloc>().add(
-                      CreateAccountButton(
-                        SignupRequestModel(
-                          fullName: customController.nameController.text,
-                          address: customController.addressController.text,
-                          phoneNumber: int.parse(
-                            customController.phoneController.text,
-                          ),
-                          email: customController.emailController.text,
-                          password: customController.passwordController.text,
-                          role: "PASSENGER",
-                        ),
-                      ),
-                    );
-                  }
-                },
-                btnName: "Create Account",
-                radius: 30,
-                height: 60,
-                width: MediaQuery.of(context).size.width,
-                fontSize: 20,
+              BlocBuilder<SignupBloc, SignupState>(
+                builder: (context, state) => CustomButton(
+                  onPressed: state.isChecked!
+                      ? () {
+                          if (_formKey.currentState!.validate()) {
+                            context.read<SignupBloc>().add(
+                              CreateAccountButton(
+                                SignupRequestModel(
+                                  fullName:
+                                      customController.nameController.text,
+                                  address:
+                                      customController.addressController.text,
+                                  phoneNumber: int.parse(
+                                    customController.phoneController.text,
+                                  ),
+                                  email: customController.emailController.text,
+                                  password:
+                                      customController.passwordController.text,
+                                  role: "PASSENGER",
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      : null,
+                  btnName: "Create Account",
+                  backgroundColor: state.isChecked! ? primary : secondary,
+                  textColor: state.isChecked! ? white : neutral,
+                  radius: 30,
+                  height: 60,
+                  width: MediaQuery.of(context).size.width,
+                  fontSize: 20,
+                ),
               ),
+
               SizedBox(height: 15),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -575,6 +587,7 @@ Widget RiderSignup(
               SizedBox(height: 15),
               CustomTextFormField(
                 controller: customController.phoneController,
+                inputFormatters: [InputFormatter.phoneFormatter],
                 prefixIcon: Icon(Icons.call_outlined, color: secondary),
                 labelText: "Phone Number",
                 validator: (phone) {
@@ -682,6 +695,7 @@ Widget RiderSignup(
               SizedBox(height: 10),
               CustomTextFormField(
                 controller: customController.govIdController,
+                inputFormatters: [InputFormatter.citizenFormatter],
                 prefixIcon: Icon(Icons.badge_outlined, color: secondary),
                 labelText: "Government ID Number",
                 validator: (govId) {
@@ -696,6 +710,7 @@ Widget RiderSignup(
               SizedBox(height: 15),
               CustomTextFormField(
                 controller: customController.plateNoController,
+                inputFormatters: [InputFormatter.plateFormatter],
                 prefixIcon: Icon(
                   Icons.confirmation_num_outlined,
                   color: secondary,
@@ -862,34 +877,43 @@ Widget RiderSignup(
                 ],
               ),
               SizedBox(height: 15),
-              CustomButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    context.read<SignupBloc>().add(
-                      CreateAccountButton(
-                        SignupRequestModel(
-                          fullName: customController.nameController.text,
-                          address: customController.addressController.text,
-                          phoneNumber: int.parse(
-                            customController.phoneController.text,
-                          ),
-                          email: customController.emailController.text,
-                          password: customController.passwordController.text,
-                          governmentIdNumber:
-                              customController.govIdController.text,
-                          tempoPlateNumber:
-                              customController.plateNoController.text,
-                          role: "RIDER",
-                        ),
-                      ),
-                    );
-                  }
-                },
-                btnName: "Create Account",
-                radius: 30,
-                height: 60,
-                width: MediaQuery.of(context).size.width,
-                fontSize: 20,
+              BlocBuilder<SignupBloc, SignupState>(
+                builder: (context, state) => CustomButton(
+                  onPressed: state.isChecked!
+                      ? () {
+                          if (_formKey.currentState!.validate()) {
+                            context.read<SignupBloc>().add(
+                              CreateAccountButton(
+                                SignupRequestModel(
+                                  fullName:
+                                      customController.nameController.text,
+                                  address:
+                                      customController.addressController.text,
+                                  phoneNumber: int.parse(
+                                    customController.phoneController.text,
+                                  ),
+                                  email: customController.emailController.text,
+                                  password:
+                                      customController.passwordController.text,
+                                  governmentIdNumber:
+                                      customController.govIdController.text,
+                                  tempoPlateNumber:
+                                      customController.plateNoController.text,
+                                  role: "RIDER",
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      : null,
+                  btnName: "Create Account",
+                  backgroundColor: state.isChecked! ? primary : secondary,
+                  textColor: state.isChecked! ? white : neutral,
+                  radius: 30,
+                  height: 60,
+                  width: MediaQuery.of(context).size.width,
+                  fontSize: 20,
+                ),
               ),
               SizedBox(height: 15),
               Row(
@@ -1001,4 +1025,17 @@ class CustomController {
            confirmPasswordController ?? TextEditingController(),
        govIdController = govIdController ?? TextEditingController(),
        plateNoController = plateNoController ?? TextEditingController();
+}
+
+class InputFormatter {
+  static final MaskInputFormatter citizenFormatter = MaskInputFormatter(
+    mask: '##-##-##-#####',
+  );
+  static final MaskInputFormatter phoneFormatter = MaskInputFormatter(
+    mask: '##########',
+  );
+  static final MaskInputFormatter plateFormatter = MaskInputFormatter(
+    mask: '',
+    textAllCaps: true,
+  );
 }

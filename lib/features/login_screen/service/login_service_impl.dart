@@ -28,6 +28,7 @@ class LoginServiceImpl extends LoginService {
     );
   }
 
+  @override
   Future<User?> signInWithGoogle() async {
     try {
       final GoogleSignInAccount googleUser = await GoogleSignIn.instance

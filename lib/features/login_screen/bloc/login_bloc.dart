@@ -11,7 +11,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   LoginBloc(this.loginService) : super(LoginState()) {
     on<PasswordVisibilityEventButton>(_visibility);
     on<LoginButtonEvent>(_login);
-    // on<LoginWithGoogleEvent>(_loginWithGoogle);
+    on<LoginWithGoogleEvent>(_loginWithGoogle);
   }
   // password visibility
   void _visibility(
@@ -26,36 +26,20 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   }
 
   // login with google
-  // void _loginWithGoogle(LoginWithGoogleEvent event, Emitter<LoginState> emit) {
-  //   emit(state.copyWith(status: StatusUtil.loading));
-  //   Future<User?> signInWithGoogle() async {
-  //     try {
-  //       final GoogleSignInAccount googleUser = await GoogleSignIn.instance
-  //           .authenticate();
-
-  //       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
-
-  //       final AuthCredential credential = GoogleAuthProvider.credential(
-  //         idToken: googleAuth.idToken,
-  //       );
-
-  //       final UserCredential userCredential = await FirebaseAuth.instance
-  //           .signInWithCredential(credential);
-
-  //       return userCredential.user;
-  //     } catch (e) {
-  //       print('Auth Error: ${e}');
-  //       return null;
-  //     } on GoogleSignInException catch (e) {
-  //       print('Google Sign-In Error: ${e.code}');
-  //       print(e.description);
-  //       return null;
-  //     } catch (e) {
-  //       print('Error: $e');
-  //       return null;
-  //     }
-  //   }
-  // }
+  void _loginWithGoogle(
+    LoginWithGoogleEvent event,
+    Emitter<LoginState> emit,
+  ) async {
+    emit(state.copyWith(status: StatusUtil.loading));
+    final response = await loginService.signInWithGoogle();
+    if (response!.email!.isNotEmpty) {
+      emit(
+        state.copyWith(status: StatusUtil.success, message: "loginSuccessfull"),
+      );
+    } else {
+      emit(state.copyWith(status: StatusUtil.error, message: "error"));
+    }
+  }
 
   // login
   void _login(LoginButtonEvent event, Emitter<LoginState> emit) async {
@@ -65,6 +49,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       LocalStorage.saveString(LocalStorage.token, response.data!.token!);
       LocalStorage.saveBool(LocalStorage.isLoggedIn, true);
       LocalStorage.saveString(LocalStorage.role, response.data!.role!);
+      LocalStorage.saveInt(LocalStorage.id, response.data!.user!.id!);
       emit(
         state.copyWith(
           status: StatusUtil.success,

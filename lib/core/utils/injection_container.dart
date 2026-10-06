@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:tempogo/core/network/dio_http.dart';
+import 'package:tempogo/core/network/ride_event_bus.dart';
 import 'package:tempogo/core/network/websocket.dart';
 import 'package:tempogo/features/forgot_password_screen/bloc/forgot_password_bloc.dart';
 import 'package:tempogo/features/forgot_password_screen/service/forgot_password_service.dart';
@@ -44,8 +45,9 @@ Future<void> setupLocator() async {
   getIt.registerFactory<SignupBloc>(() => SignupBloc(getIt()));
   getIt.registerFactory<ForgotPasswordBloc>(() => ForgotPasswordBloc(getIt()));
   getIt.registerFactory<ProfileBloc>(() => ProfileBloc(getIt()));
-  getIt.registerFactory<HomeBloc>(() => HomeBloc(getIt(), getIt()));
+  getIt.registerLazySingleton<RideEventBus>(() => RideEventBus());
+  getIt.registerFactory<HomeBloc>(() => HomeBloc(getIt(), getIt(), getIt()));
   getIt.registerLazySingleton<NotificationBloc>(
-    () => NotificationBloc(getIt()),
+    () => NotificationBloc(getIt(), getIt()),
   );
 }

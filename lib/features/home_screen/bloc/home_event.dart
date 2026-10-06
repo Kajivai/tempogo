@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+﻿import 'package:equatable/equatable.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:tempogo/features/home_screen/model/route_request_model.dart';
 
@@ -62,3 +62,25 @@ class CancelRideRequest extends HomeEvent {
   @override
   List<Object?> get props => [reqId];
 }
+
+/// A ride lifecycle event from the server (RIDE_ACCEPTED, RIDE_ACCEPTED_LOCAL,
+/// RIDE_REJECTED_BY_RIDER, RIDE_CANDIDATE_TIMED_OUT, RIDE_NO_RIDERS_FOUND,
+/// RIDE_COMPLETED). Comes from the websocket, FCM, or NotificationBloc.
+class RideEventReceived extends HomeEvent {
+  final Map<String, dynamic> data;
+  RideEventReceived(this.data);
+  @override
+  List<Object?> get props => [data];
+}
+
+/// Live location of the other person on the accepted ride.
+class PeerLocationEvent extends HomeEvent {
+  final double lat, lng;
+  PeerLocationEvent({required this.lat, required this.lng});
+  @override
+  List<Object?> get props => [lat, lng];
+}
+
+/// Fired on app startup to restore a persisted active ride (accepted or
+/// in-progress) from SharedPreferences so the route polyline reappears.
+class RestoreActiveRideEvent extends HomeEvent {}

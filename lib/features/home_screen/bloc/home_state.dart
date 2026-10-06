@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:tempogo/core/network/websocket.dart';
 import 'package:tempogo/core/utils/ride_status.dart';
 import 'package:tempogo/core/utils/status_util.dart';
@@ -26,6 +27,25 @@ class HomeState extends Equatable {
   final AlignOnUpdate? alignPositionOnUpdate;
   final RideRequestResponseModel? requestResponseModel;
 
+  // 🆕 Accepted-ride tracking
+  /// Live location of the OTHER person on the ride (rider for a passenger,
+  /// passenger for a rider). Starts at the accept payload's position and is
+  /// then updated by PEER_LOCATION_UPDATE.
+  final LatLng? peerLocation;
+
+  /// e.g. "Ram Bahadur • BA 1 PA 2345" — shown to the passenger.
+  final String? peerLabel;
+
+  /// Request id of the ride currently reserved/accepted on this device.
+  final String? activeRequestId;
+
+  /// One-shot message for ride events (declined, no riders, completed...).
+  /// Separate from `message` so unrelated handlers don't trigger snackbars.
+  final String? rideEventMessage;
+
+  final List<LatLng>? activePolyline;
+  final LatLng? animatedPeerLocation;
+
   const HomeState({
     this.status = StatusUtil.none,
     this.message,
@@ -42,7 +62,16 @@ class HomeState extends Equatable {
     this.isCentered = false,
     this.rideRequestStatus = RideStatus.none,
     this.requestResponseModel,
+    this.peerLocation,
+    this.peerLabel,
+    this.activeRequestId,
+    this.rideEventMessage,
+    this.activePolyline,
+    this.animatedPeerLocation,
   });
+
+  /// [clearActiveRide] resets the route, peer marker and active request id
+  /// (needed because `x ?? this.x` can't set a field back to null).
   HomeState copyWith({
     StatusUtil? status,
     StatusUtil? searchStatus,
@@ -59,13 +88,22 @@ class HomeState extends Equatable {
     bool? isCentered,
     RideStatus? rideRequestStatus,
     RideRequestResponseModel? requestResponseModel,
+    LatLng? peerLocation,
+    String? peerLabel,
+    String? activeRequestId,
+    String? rideEventMessage,
+    bool clearActiveRide = false,
+    List<LatLng>? activePolyline,
+    LatLng? animatedPeerLocation,
   }) {
     return HomeState(
       status: status ?? this.status,
       message: message ?? this.message,
       searchResult: searchResult ?? this.searchResult,
       searchStatus: searchStatus ?? this.searchStatus,
-      routeRespondModel: routeRespondModel ?? this.routeRespondModel,
+      routeRespondModel: clearActiveRide
+          ? null
+          : (routeRespondModel ?? this.routeRespondModel),
       positionStream: positionStream ?? this.positionStream,
       currentPosition: currentPosition ?? this.currentPosition,
       isActive: isActive ?? this.isActive,
@@ -77,6 +115,16 @@ class HomeState extends Equatable {
       isCentered: isCentered ?? this.isCentered,
       rideRequestStatus: rideRequestStatus ?? this.rideRequestStatus,
       requestResponseModel: requestResponseModel ?? this.requestResponseModel,
+      peerLocation: clearActiveRide
+          ? null
+          : (peerLocation ?? this.peerLocation),
+      peerLabel: clearActiveRide ? null : (peerLabel ?? this.peerLabel),
+      activeRequestId: clearActiveRide
+          ? null
+          : (activeRequestId ?? this.activeRequestId),
+      rideEventMessage: rideEventMessage ?? this.rideEventMessage,
+      activePolyline: activePolyline ?? this.activePolyline,
+      animatedPeerLocation: animatedPeerLocation ?? this.animatedPeerLocation,
     );
   }
 
@@ -97,5 +145,11 @@ class HomeState extends Equatable {
     isCentered,
     rideRequestStatus,
     requestResponseModel,
+    peerLocation,
+    peerLabel,
+    activeRequestId,
+    rideEventMessage,
+    activePolyline,
+    animatedPeerLocation,
   ];
 }

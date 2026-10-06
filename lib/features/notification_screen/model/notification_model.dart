@@ -1,7 +1,7 @@
-class NotificationModel {
+﻿class NotificationModel {
   double? destinationLng;
   double? pickupLng;
-  int? price;
+  double? price;
   String? pickupName;
   int? passengerId;
   String? passengerName;
@@ -12,21 +12,15 @@ class NotificationModel {
   String? type;
   String? requestId;
 
-  // Rider -> pickup (specific to whichever rider received this notification)
   double? distanceToPickupKm;
   double? etaToPickupMin;
-
-  // Pickup -> destination (same for every rider on this request)
   double? tripDistanceKm;
   double? tripDurationMin;
 
-  // Fixed response window (minutes) the rider has to accept/reject before
-  // the app should treat this offer as expired. Always 1.
-  int? requestTimeMin;
+  // Response window in seconds (converted from either source format).
+  int? responseWindowSeconds;
 
-  // Wall-clock deadline for this request, computed once when the
-  // notification is parsed (now + requestTimeMin). Used to drive the
-  // countdown UI and to know when to auto-reject.
+  // Wall-clock deadline computed once when the notification is parsed.
   DateTime? expiresAt;
 
   NotificationModel({
@@ -46,88 +40,111 @@ class NotificationModel {
     this.etaToPickupMin,
     this.tripDistanceKm,
     this.tripDurationMin,
-    this.requestTimeMin,
+    this.responseWindowSeconds,
+    this.expiresAt,
   });
 
+  /// Parses both payload shapes:
+  ///
+  /// WebSocket (nested, typed values):
+  ///   { "pickup": {"lat":..,"lng":..,"name":..},
+  ///     "passenger": {"id":..,"name":..,"phone":..},
+  ///     "price": 150.0,
+  ///     "response_window_seconds": 30 }
+  ///
+  /// FCM data (flat strings — FCM only sends minimal fields):
+  ///   { "pickup_lat": "27.57", "pickup_lng": "85.55", "pickup_name": "...",
+  ///     "passenger_id": "10", "passenger_name": "...",
+  ///     "request_time_min": "1" }
   NotificationModel.fromJson(Map<String, dynamic> json) {
-    destinationLng = (json['destination_lng'] != null)
-        ? double.tryParse(json['destination_lng'].toString())
-        : null;
-
-    pickupLng = (json['pickup_lng'] != null)
-        ? double.tryParse(json['pickup_lng'].toString())
-        : null;
-
-    price = (json['price'] != null)
-        ? int.tryParse(json['price'].toString())
-        : null;
-
-    pickupName = json['pickup_name']?.toString();
-
-    passengerId = (json['passenger_id'] != null)
-        ? int.tryParse(json['passenger_id'].toString())
-        : null;
-
-    passengerName = json['passenger_name']?.toString();
-    passengerPhone = json['passenger_phone']?.toString();
-
-    destinationLat = (json['destination_lat'] != null)
-        ? double.tryParse(json['destination_lat'].toString())
-        : null;
-
-    destinationName = json['destination_name']?.toString();
-
-    pickupLat = (json['pickup_lat'] != null)
-        ? double.tryParse(json['pickup_lat'].toString())
-        : null;
-
     type = json['type']?.toString();
     requestId = json['request_id']?.toString();
 
-    distanceToPickupKm = (json['distance_to_pickup_km'] != null)
-        ? double.tryParse(json['distance_to_pickup_km'].toString())
-        : null;
+    // ── pickup ──────────────────────────────────────────────────────────────
+    final pickup = json['pickup'];
+    if (pickup is Map) {
+      // WebSocket nested shape
+      pickupLat = _toDouble(pickup['lat']);
+      pickupLng = _toDouble(pickup['lng']);
+      pickupName = pickup['name']?.toString();
+    } else {
+      // FCM flat shape
+      pickupLat = _toDouble(json['pickup_lat']);
+      pickupLng = _toDouble(json['pickup_lng']);
+      pickupName = json['pickup_name']?.toString();
+    }
 
-    etaToPickupMin = (json['eta_to_pickup_min'] != null)
-        ? double.tryParse(json['eta_to_pickup_min'].toString())
-        : null;
+    // ── destination ─────────────────────────────────────────────────────────
+    final dest = json['destination'];
+    if (dest is Map) {
+      destinationLat = _toDouble(dest['lat']);
+      destinationLng = _toDouble(dest['lng']);
+      destinationName = dest['name']?.toString();
+    } else {
+      destinationLat = _toDouble(json['destination_lat']);
+      destinationLng = _toDouble(json['destination_lng']);
+      destinationName = json['destination_name']?.toString();
+    }
 
-    tripDistanceKm = (json['trip_distance_km'] != null)
-        ? double.tryParse(json['trip_distance_km'].toString())
-        : null;
+    // ── passenger ───────────────────────────────────────────────────────────
+    final passenger = json['passenger'];
+    if (passenger is Map) {
+      passengerId = _toInt(passenger['id']);
+      passengerName = passenger['name']?.toString();
+      passengerPhone = passenger['phone']?.toString();
+    } else {
+      passengerId = _toInt(json['passenger_id']);
+      passengerName = json['passenger_name']?.toString();
+      passengerPhone = json['passenger_phone']?.toString();
+    }
 
-    tripDurationMin = (json['trip_duration_min'] != null)
-        ? double.tryParse(json['trip_duration_min'].toString())
-        : null;
+    // ── fare & distances ────────────────────────────────────────────────────
+    price = _toDouble(json['price']);
+    distanceToPickupKm = _toDouble(json['distance_to_pickup_km']);
+    etaToPickupMin = _toDouble(json['eta_to_pickup_min']);
+    tripDistanceKm = _toDouble(json['trip_distance_km']);
+    tripDurationMin = _toDouble(json['trip_duration_min']);
 
-    requestTimeMin = (json['request_time_min'] != null)
-        ? int.tryParse(json['request_time_min'].toString())
-        : null;
+    // ── response window ─────────────────────────────────────────────────────
+    // WebSocket sends seconds; old FCM path sent minutes.
+    // Normalise everything to seconds.
+    if (json['response_window_seconds'] != null) {
+      responseWindowSeconds = _toInt(json['response_window_seconds']);
+    } else if (json['request_time_min'] != null) {
+      responseWindowSeconds = (_toInt(json['request_time_min']) ?? 1) * 60;
+    } else {
+      responseWindowSeconds = 30; // fallback
+    }
 
-    // Deadline = the moment this notification was parsed + its response
-    // window (defaults to 1 minute if the field is somehow missing).
-    expiresAt = DateTime.now().add(Duration(minutes: requestTimeMin ?? 1));
+    expiresAt = DateTime.now().add(
+      Duration(seconds: responseWindowSeconds ?? 30),
+    );
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['destination_lng'] = this.destinationLng;
-    data['pickup_lng'] = this.pickupLng;
-    data['price'] = this.price;
-    data['pickup_name'] = this.pickupName;
-    data['passenger_id'] = this.passengerId;
-    data['passenger_name'] = this.passengerName;
-    data['passenger_phone'] = this.passengerPhone;
-    data['destination_lat'] = this.destinationLat;
-    data['destination_name'] = this.destinationName;
-    data['pickup_lat'] = this.pickupLat;
-    data['type'] = this.type;
-    data['request_id'] = this.requestId;
-    data['distance_to_pickup_km'] = this.distanceToPickupKm;
-    data['eta_to_pickup_min'] = this.etaToPickupMin;
-    data['trip_distance_km'] = this.tripDistanceKm;
-    data['trip_duration_min'] = this.tripDurationMin;
-    data['request_time_min'] = this.requestTimeMin;
-    return data;
-  }
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        'request_id': requestId,
+        'pickup_lat': pickupLat,
+        'pickup_lng': pickupLng,
+        'pickup_name': pickupName,
+        'destination_lat': destinationLat,
+        'destination_lng': destinationLng,
+        'destination_name': destinationName,
+        'passenger_id': passengerId,
+        'passenger_name': passengerName,
+        'passenger_phone': passengerPhone,
+        'price': price,
+        'distance_to_pickup_km': distanceToPickupKm,
+        'eta_to_pickup_min': etaToPickupMin,
+        'trip_distance_km': tripDistanceKm,
+        'trip_duration_min': tripDurationMin,
+        'response_window_seconds': responseWindowSeconds,
+      };
+
+  // ── helpers ───────────────────────────────────────────────────────────────
+  static double? _toDouble(dynamic v) =>
+      v == null ? null : double.tryParse(v.toString());
+
+  static int? _toInt(dynamic v) =>
+      v == null ? null : int.tryParse(v.toString());
 }

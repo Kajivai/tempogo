@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class CustomTextFormField extends StatelessWidget {
   final TextEditingController controller;
@@ -20,6 +21,7 @@ class CustomTextFormField extends StatelessWidget {
   final String? Function(String?)? validator;
   final void Function(String)? onChanged;
   final void Function(String)? onFieldSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
 
   const CustomTextFormField({
     Key? key,
@@ -42,6 +44,7 @@ class CustomTextFormField extends StatelessWidget {
     this.validator,
     this.onChanged,
     this.onFieldSubmitted,
+    this.inputFormatters,
   }) : super(key: key);
 
   @override
@@ -71,6 +74,7 @@ class CustomTextFormField extends StatelessWidget {
         suffixIcon: suffixIcon,
         counterText: "", // hides default counter if maxLength is set
       ),
+      inputFormatters: inputFormatters,
     );
   }
 }

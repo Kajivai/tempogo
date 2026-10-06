@@ -58,6 +58,7 @@ dependencies:
   firebase_auth: ^6.5.7
   google_nav_bar: ^5.0.7
   easy_stepper: ^1.2.0
+  mask_input_formatter: ^0.0.3
   
 
 dev_dependencies:
